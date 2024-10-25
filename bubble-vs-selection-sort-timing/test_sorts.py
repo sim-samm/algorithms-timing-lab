@@ -1,3 +1,12 @@
+'''
+To compile and run: 
+1. Install the latest version of python
+2. pip install numpy
+3. pip install pytest
+4. Rename file with .py extension
+5. Run the program using command pytest bubble_sort.py
+'''
+
 import pytest
 import numpy as np
 from selection import selection_sort 

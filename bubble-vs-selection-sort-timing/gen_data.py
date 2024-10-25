@@ -28,23 +28,21 @@ def random_array(seed: int, size: int) -> np.array:
 b_file =  open("bubble_data.txt", "w")
 s_file =  open("selection_data.txt", "w")
 
+#Sizes for arrays
+sizes = [10, 100, 1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000]
+
 #Generate times for each size of plot (x is length, y is time)
-for i in range(5):
-   size = pow(10, i) #size of the array
-   unsorted = random_array(i, size) #unsorted array
+for i in sizes:
+   unsorted = random_array(i, i) #unsorted array
 
    #Get times 
-   by = timeit.timeit(lambda: bubble_sort(unsorted), number=3)
-   sy = timeit.timeit(lambda: selection_sort(unsorted), number=3)
+   by = timeit.timeit(lambda: bubble_sort(unsorted), number=1)
+   sy = timeit.timeit(lambda: selection_sort(unsorted), number=1)
 
    #Write to file
-   b_file.write(f"{size},{by}\n")
-   s_file.write(f"{size},{sy}\n")
+   b_file.write(f"{i},{by}\n")
+   s_file.write(f"{i},{sy}\n")
 
 #Close files
 b_file.close()
 s_file.close()
-
-#convert to log of input size and output time, the slope will be linear
-#do rise over run of for the logs of times and sizes, since it evaluates to 2
-#the the equation has a quadratic result
