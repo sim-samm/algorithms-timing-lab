@@ -23,34 +23,23 @@ def random_array(seed: int, size: int) -> np.array:
     np.random.seed(seed) #sets seed 
     return np.random.randint(0, 100, size) #create random elements
 
-#Initialize coordinate lists
-bubble_x = []
-bubble_y = [] 
-selection_x = []
-selection_y = []
+
+#Open write files
+b_file =  open("bubble_data.txt", "w")
+s_file =  open("selection_data.txt", "w")
 
 #Generate times for each size of plot (x is length, y is time)
 for i in range(5):
    size = pow(10, i) #size of the array
    unsorted = random_array(i, size) #unsorted array
 
-   #Update x coordinates
-   bubble_x.append(size)
-   selection_x.append(size)
-   
-   #Update y coordinates
+   #Get times 
    by = timeit.timeit(lambda: bubble_sort(unsorted), number=3)
    sy = timeit.timeit(lambda: selection_sort(unsorted), number=3)
-   bubble_y.append(by)
-   selection_y.append(sy)
 
-#Print Results
-print("Bubble Sizes and Times")
-print(bubble_x, sep=', ')    
-print(bubble_y, sep=', ')    
-print("Selection Sizes and Times")
-print(selection_x, sep=', ')    
-print(selection_y, sep=', ')    
+   #Write to file
+   b_file.write(f"{size},{by}\n")
+   s_file.write(f"{size},{sy}\n")
 
 
 #convert to log of input size and output time, the slope will be linear
