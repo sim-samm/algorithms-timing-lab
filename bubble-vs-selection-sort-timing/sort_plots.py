@@ -1,8 +1,5 @@
-# import matplotlib.pyplot as plt
-import numpy as np
-import timeit
-from selection import selection_sort 
-from bubble import bubble_sort 
+import matplotlib.pyplot as plt
+# from scipy.stats import lineregress
 
 # Simeon Sammons
 # CS350
@@ -11,37 +8,43 @@ from bubble import bubble_sort
 
 '''
 This file will be used to plot the sorting times for both the bubble and
-selection sorts. Random arrrays will be generated until the longest array
-sort takes a few seconds to sort. These times iwll be plotted for time vs.
-size of the array. 
+selection sorts. Data will be read from the files bubble_data and 
+selection_data. It will be plotted on a graph logarithmically.
 '''
 
-
-#Generates a random sized array from 0 - 20, with values 0 - 100.
-#Arguments: a seed, and size. Returns: an array
-def random_array(seed: int, size: int) -> np.array:
-    np.random.seed(seed) #sets seed 
-    return np.random.randint(0, 100, size) #create random elements
-
-
-#Open write files
-b_file =  open("bubble_data.txt", "w")
-s_file =  open("selection_data.txt", "w")
-
-#Generate times for each size of plot (x is length, y is time)
-for i in range(5):
-   size = pow(10, i) #size of the array
-   unsorted = random_array(i, size) #unsorted array
-
-   #Get times 
-   by = timeit.timeit(lambda: bubble_sort(unsorted), number=3)
-   sy = timeit.timeit(lambda: selection_sort(unsorted), number=3)
-
-   #Write to file
-   b_file.write(f"{size},{by}\n")
-   s_file.write(f"{size},{sy}\n")
+#Loads coordinates from files
+#Arguments: file name #Returns x and y coordinates lists as a tuple
+def get_coords(the_file: str) -> tuple:
+    x_coords = []
+    y_coords = []
+    with open(the_file, 'r') as in_file:
+        for line in in_file:
+            x, y = line.strip().split(',')
+            x = float(x)
+            y = float(y)
+            x_coords.append(x)
+            y_coords.append(y)
+    return x_coords, y_coords
 
 
-#convert to log of input size and output time, the slope will be linear
-#do rise over run of for the logs of times and sizes, since it evaluates to 2
-#the the equation has a quadratic result
+#Read data from both files
+bx_coords, by_coords = get_coords("bubble_data.txt")
+sx_coords, sy_coords = get_coords("selection_data.txt")
+
+
+#Plot bubble and selection coordinates
+plt.plot(bx_coords, by_coords, marker='o', linestyle='-', color='blue', label="Bubble Sort")
+plt.plot(sx_coords, sy_coords, marker='*', linestyle='-', color='red', label="Selection Sort")
+
+#Set log scale
+plt.xscale('log')
+plt.yscale('log')
+
+#Labels and title
+plt.xlabel('Size')
+plt.ylabel('Time')
+plt.title("Bubble vs. Selection Sort Algorithms")
+plt.legend()
+
+plt.show()
+
