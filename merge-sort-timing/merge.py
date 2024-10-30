@@ -7,6 +7,7 @@ To compile and run:
 '''
 
 import numpy as np
+import copy as cp
 
 # Simeon Sammons
 # CS350
@@ -49,12 +50,16 @@ def merge(slice1: np.array, slice2: np.array, dest: np.array) -> np.array:
 def merge_sort(unsorted: np.array) -> np.array:
     length = unsorted.size #length of input
     sorted = np.zeros(length, dtype=int) #extra array
-    s = 1 #initial slice
-    while (length / s) > 2: #ensures at least 2 slices
-        for i in range(0, (length - s), 2*s): #iterate slices
-            unsorted[i:i+2*s] = merge(unsorted[i:i+s], unsorted[i+s: i+2*s], sorted[i:i+2*s])
-        if length % s: #missed a merge
-            unsorted = merge(unsorted[:i], unsorted[i:], sorted)
+    s = 1 #initial slice size
+    while (s * 2) <= length: #ensures at least 2 slices
+        m = 0 #initial index of merge
+        while m < (length - s):
+            mid = m+s
+            end = m+2*s
+            unsorted[m:m+2*s] = cp.deepcopy(merge(unsorted[m:m+s], unsorted[m+s: m+2*s], sorted[m:m+2*s]))
+            m += 2*s #move to next merge
+        if not m == length: #missed a merge
+            unsorted = merge(unsorted[:m], unsorted[m:], sorted)
         s *= 2 #double slice size
     return unsorted
     
@@ -71,7 +76,7 @@ def random_array(seed: int, size: int) -> np.array:
 
 
 def main():
-    #Get input from user
+    # Get input from user
     good_input = False
     while not good_input:
         try:
@@ -85,6 +90,7 @@ def main():
     #Print results
     print("\nRandomly generated array:")
     unsorted = random_array(seed, size)
+    # unsorted = random_array(1, 10)
     print(*unsorted, sep=", ")
 
     print("\nThe sorted array:")
