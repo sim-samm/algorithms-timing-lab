@@ -7,7 +7,6 @@ To compile and run:
 '''
 
 import numpy as np
-import copy as cp
 
 # Simeon Sammons
 # CS350
@@ -29,17 +28,17 @@ def merge(slice1: np.array, slice2: np.array, dest: np.array) -> np.array:
     q = slice2.size
     while i < p and j < q: #done when one array has been completely moved
         if slice1[i] <= slice2[j]: #move from slice 1
-            dest[k] = slice1[i]
+            dest[k] = np.copy(slice1[i])
             i += 1
         else: #move from slice 2
-            dest[k] = slice2[j]
+            dest[k] = np.copy(slice2[j])
             j += 1
         k += 1
     
     if i == p: #Add the rest of slice2 to dest
-        dest[k:] = slice2[j:q]
+        dest[k:] = np.copy(slice2[j:q])
     else: #Add the rest of slice1 to dest
-        dest[k:] = slice1[i:p]
+        dest[k:] = np.copy(slice1[i:p])
     
     return dest
         
@@ -53,13 +52,14 @@ def merge_sort(unsorted: np.array) -> np.array:
     s = 1 #initial slice size
     while (s * 2) <= length: #ensures at least 2 slices
         m = 0 #initial index of merge
-        while m < (length - s):
-            mid = m+s
-            end = m+2*s
-            unsorted[m:m+2*s] = cp.deepcopy(merge(unsorted[m:m+s], unsorted[m+s: m+2*s], sorted[m:m+2*s]))
+        while m <= (length - s*2):
+            mid = m+s #middle of two slices
+            end = m+2*s #end of two slices
+            unsorted[m:end] = np.copy(merge(unsorted[m:mid], unsorted[mid:end], sorted[m:end]))
             m += 2*s #move to next merge
         if not m == length: #missed a merge
-            unsorted = merge(unsorted[:m], unsorted[m:], sorted)
+            prev = m - 2*s #previous slice
+            unsorted[prev:] = np.copy(merge(unsorted[prev:m], unsorted[m:], sorted[prev:]))
         s *= 2 #double slice size
     return unsorted
     
