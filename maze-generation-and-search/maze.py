@@ -29,6 +29,17 @@ class Maze:
             13: "\u2560",  #1101  t-junction vertical right 
             15: "\u256C"   #1111  cross-junction (all sides)
         }
+        self._is_diag = {
+            18:  1,  #1001 * 0010  bottom-left corner
+            10:  1,  #1010 * 0001  bottom-right corner
+            40:  1,  #0101 * 1000  upper-left corner
+            24:  1,  #0110 * 0100  upper-right corner
+            21:  1,  #0111 * 0011 t-junction horizontal top
+            121: 1,  #1011 * 1100 t-junction horizontal bottom
+            65:  1,  #1101 * 0101 t-junction vertical right 
+            182: 1,  #1110 * 1010 t-junction vertical left
+            225: 1   #1111 * 1111 cross-junction (all sides)
+        }   
     
 
 
@@ -61,7 +72,54 @@ class Maze:
         #Setup beginning and end
         maze[0,-1] = maze[-1,0] = 0
         
+        return self.rm_diagonals(maze)
+
+
+
+    #Remove diagonals from the maze
+    #Args: 2D array. Returns: 2D array
+    def rm_diagonals(self, maze: np.array) -> np.array:
+        dim = maze.shape[1]
+        for i in range(0,dim):
+            for j in range(0,dim):
+                if not maze[i,j]:
+                    #Check Diagnols
+                    t_left = 1 if i-1 >= 0 and j-1 >= 0 and not maze[i-1, j-1] else 0 
+                    t_right = 1 if i-1 >= 0 and j+1 >= 0 and not maze[i-1, j+1] else 0 
+                    b_left = 1 if i-1 >= 0 and j+1 >= 0 and not maze[i-1, j+1] else 0 
+                    b_right = 1 if i+1 >= 0 and j+1 >= 0 and not maze[i+1, j+1] else 0 
+                    diag =  (t_left << 3) | (t_right << 2) | (b_left << 1) | b_right
+                    #Check Neighbors
+                    up = 1 if i-1 >= 0 and maze[i-1,j] else 0
+                    down = 1 if i+1 < dim and maze[i+1,j] else 0
+                    left = 1 if j-1 >= 0 and maze[i, j-1] else 0
+                    right = 1 if j+1 < dim and maze[i, j+1] else 0
+                    block = (up << 3) | (down << 2) | (left << 1) | right
+                    combined = block * diag
+                    lookup = self._is_diag.get(combined)
+                    #Set bit
+                    if lookup is not None:
+                        maze[i,j] = 1
         return maze
+
+
+
+    
+
+
+    #Creates a maze with a boarder for displaying
+    #Args: 2D array. Ret: 2D array
+    def add_boarder(self, maze: np.array) -> np.array:
+        dim = len(maze)
+        bmaze = np.ones((dim+2, dim+2), dtype=int)
+
+        #Copy maze to internal
+        for i in range(0,dim):
+            for j in range(0,dim):
+                bmaze[i+1,j+1] = maze[i,j] 
+        
+        return bmaze
+
 
 
     #Creates a solvable maze. Args: a dimension Returns: a 2D array
@@ -85,21 +143,6 @@ class Maze:
                 self._gen_solvable(x_check, y_check, maze)
                 
                 
-
-    #Creates a maze with a boarder for displaying
-    #Args: 2D array. Ret: 2D array
-    def add_boarder(self, maze: np.array) -> np.array:
-        dim = len(maze)
-        bmaze = np.ones((dim+2, dim+2), dtype=int)
-
-        #Copy maze to internal
-        for i in range(0,dim):
-            for j in range(0,dim):
-                bmaze[i+1,j+1] = maze[i,j] 
-        
-        return bmaze
-                
-
 
     #Prints the maze with a boarder. Args: 2D array Ret: nothing
     def display(self, maze: np.array):
