@@ -13,16 +13,20 @@ class Maze:
         self._bmaze = self.add_boarder(self._maze)
         self._amaze = self.gen_solvable(dim)
         self._maze_chars = {
-            3:  "\u2550",  #0011  horizontal
+            4:  "\u2551",  #0100  vertical
+            8:  "\u2551",  #1000  vertical
             12: "\u2551",  #1100  vertical
+            1:  "\u2550",  #0001  horizontal
+            2:  "\u2550",  #0010  horizontal
+            3:  "\u2550",  #0011  horizontal
             9:  "\u255A",  #1001  bottom-left corner
             10: "\u255D",  #1010  bottom-right corner
             5:  "\u2554",  #0101  upper-left corner
             6:  "\u2557",  #0110  upper-right corner
-            14: "\u2563",  #1110  t-junction vertical left
             7:  "\u2566",  #0111  t-junction horizontal top
-            13: "\u2560",  #1101  t-junction vertical right 
+            14: "\u2563",  #1110  t-junction vertical left
             11: "\u2569",  #1011  t-junction horizontal bottom
+            13: "\u2560",  #1101  t-junction vertical right 
             15: "\u256C"   #1111  cross-junction (all sides)
         }
     
@@ -43,11 +47,15 @@ class Maze:
     #Creates a randomized maze with n dimentions
     #Argument: dimension Returns: an n x n maze
     def gen_rand(self, dim: int) -> np.array:
-        maze = np.zeros((dim, dim), dtype=int) 
+        mod_dim = (dim * 2) - 1 #to simmulate walls
+        maze = np.zeros((mod_dim, mod_dim), dtype=int) 
         
         #walls will equal 0 and cells will equal 1
-        for i in range(0,dim):
-            for j in range(0,dim):
+        for i in range(0,mod_dim):
+            for j in range(1,mod_dim,2): #mark vertical walls
+                maze[i,j] = random.randint(0,1)
+        for i in range(1,mod_dim,2):
+            for j in range(0,mod_dim): #mark horizontal walls
                 maze[i,j] = random.randint(0,1)
         
         #Setup beginning and end
@@ -61,41 +69,22 @@ class Maze:
         maze = np.ones((dim+2, dim+2), dtype=int) #start with full maze
         maze[1, -2] = maze[-2, 1] = 0  #empty start and end
         self._gen_solvable(dim+1, 1, maze) #carve out a maze
+        # maze[:, -1] = maze[-1, :] = maze[0, :] = 1 #redraw border
         return maze
 
-    # def _gen_solvable(self, x: int, y: int, maze: np.array):
-    #     # Directions: right, down, left, up
-    #     directions = [(0, 1), (1, 0), (0, -1), (-1, 0)]
-    #     random.shuffle(directions)  # Shuffle to create random maze paths
-
-    #     for dx, dy in directions:
-    #         nx, ny = x + dx * 2, y + dy * 2  # Jump 2 steps to ensure a path width of 1
-
-    #         # Check if within bounds and not yet visited
-    #         if 0 < nx < maze.shape[0]-1 and 0 < ny < maze.shape[1]-1 and maze[nx, ny] == 1:
-    #             maze[nx, ny] = 0  # Mark the cell as a path
-    #             if nx == maze.shape[0] and ny == maze.shape[1]:
-    #                 maze[nx+1, dy+1] = 0  
-    #             else:
-    #                 maze[x + dx, y + dy] = 0  # Mark the wall between current and new cell as path
-    #             self._gen_solvable(nx, ny, maze)  # Recursively carve the maze
-        
-    
     def _gen_solvable(self, x_curr: int, y_curr: int, maze: np.array):
-        edge = self._dim+1 #boarder
+        edge = self._dim #boarder
         moves = [(1, 0), (-1, 0), (0, -1), (0, 1)] #up, down, left, right
         random.shuffle(moves) #randomly choose direction to go first
         for x_dir, y_dir in moves:
-            x_new, y_new = x_curr + (x_dir * 2), y_curr + (y_dir * 2) #jumps over potential wall
-            if 0 < x_new < edge and 0 < y_new < edge and maze[x_new, y_new]: #check bounds
-                maze[x_new, y_new] = 0
-                maze[x_curr + x_dir, y_curr + y_dir] = 0
-                self._gen_solvable(x_new, y_new, maze)
+            x_check, y_check = x_curr + (x_dir * 2), y_curr + (y_dir * 2) #check for double  wall
+            if 0 < x_check < edge and 0 < y_check < edge and maze[x_check, y_check]: #check bounds
+                x_clear, y_clear = x_curr + x_dir, y_curr + y_dir
+                maze[x_check, y_check] = 0
+                maze[x_clear, y_clear] = 0
+                self._gen_solvable(x_check, y_check, maze)
                 
                 
-
-
-
 
     #Creates a maze with a boarder for displaying
     #Args: 2D array. Ret: 2D array
@@ -115,7 +104,7 @@ class Maze:
     #Prints the maze with a boarder. Args: 2D array Ret: nothing
     def display(self, maze: np.array):
         #Define Locals
-        dim = self._dim+2
+        dim = maze.shape[0]
         
         #Print Maze
         for i in range(0,dim):
@@ -150,4 +139,6 @@ class Maze:
 if __name__ == "__main__":
     dim = input("Enter a Dimension for the maze: ")
     maze = Maze(dim)
+    print(maze._bmaze)
+    maze.display_random()
     maze.display_maze()
