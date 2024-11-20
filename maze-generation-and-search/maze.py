@@ -7,10 +7,14 @@ This file will be used to generate an n x n maze.
 '''
 
 class Maze:
-    def __init__(self, dim: int):
+    def __init__(self, dim: int, seed: int = 0):
         dim = self.is_valid(dim)
+        self._seed = self.set_seed(seed)
         self._dim = dim
         self._mazedim = (dim * 2) - 1 #simulate walls
+        self._maze = self.gen_rand(self._mazedim)
+        self._bmaze = self.add_boarder(self._maze)
+        self._graph = self.create_adj_list()
         self._maze_chars = {
             4:  "\u2551",  #0100  vertical
             8:  "\u2551",  #1000  vertical
@@ -28,52 +32,57 @@ class Maze:
             13: "\u2560",  #1101  t-junction vertical right 
             15: "\u256C"   #1111  cross-junction (all sides)
         }
-        self._maze = self.gen_rand(dim)
-        self._bmaze = self.add_boarder(self._maze)
-        self._amaze = self.gen_solvable(dim)
     
 
 
     #determines if dimension is an integer, forces floats to an integer
     #takes a dimension as an argument and returns an integer
     #prints error if dimension cannot be an integer
-    def is_valid(self, dim) -> bool:
+    def is_valid(self, num) -> int:
         try:
-            dim = int(dim)
+            num = int(num)
+            return num
         except ValueError:
-            print("maze expects integer dimension")
-        return dim
+            print("maze expects integer values")
+        return 0
+    
+
+
+    #Sets seed for maze. Returns an int
+    def set_seed(self, seed: int) -> int:
+        seed = self.is_valid(seed)
+        seed = seed if seed else random.randint(0,9999)
+        random.seed(seed)
+        return seed 
 
 
 
     #Creates a randomized maze with n dimentions
     #Argument: dimension Returns: an n x n maze
     def gen_rand(self, dim: int) -> np.array:
-        mod_dim = (dim * 2) - 1 #to simmulate walls
-        maze = np.zeros((mod_dim, mod_dim), dtype=int) 
+        maze = np.zeros((dim, dim), dtype=int) 
         
         #Walls are 1, paths are 0, skip diaganols
         #Mark vertical walls
-        for i in range(0,mod_dim,2):
-            for j in range(1,mod_dim,2): 
+        for i in range(0,dim,2):
+            for j in range(1,dim,2): 
                 maze[i,j] = random.randint(0,1)
 
         #Mark horizontal walls, skipping vertical marks
-        for i in range(1,mod_dim,2):
-            for j in range(0,mod_dim,2):
+        for i in range(1,dim,2):
+            for j in range(0,dim,2):
                 maze[i,j] = random.randint(0,1)
 
         #Remove diagonals
-        for i in range(1,mod_dim,2):
-            for j in range(1,mod_dim,2):
+        for i in range(1,dim,2):
+            for j in range(1,dim,2):
                 up = 1 if i-1 >= 0 and maze[i-1,j] else 0
-                down = 1 if i+1 < mod_dim and maze[i+1,j] else 0
+                down = 1 if i+1 < dim and maze[i+1,j] else 0
                 left = 1 if j-1 >= 0 and maze[i, j-1] else 0
-                right = 1 if j+1 < mod_dim and maze[i, j+1] else 0
+                right = 1 if j+1 < dim and maze[i, j+1] else 0
                 adjacent = up + down + left + right
                 if adjacent > 0:
                     maze[i,j] = 1
-
         
         #Setup beginning and end
         maze[0,-1] = maze[-1,0] = 0
@@ -97,36 +106,10 @@ class Maze:
 
 
 
-    #Creates a solvable maze. Args: a dimension Returns: a 2D array
-    def gen_solvable(self, dim: int) -> np.array:
-        maze = np.ones((dim+2, dim+2), dtype=int) #start with full maze
-        maze[1, -2] = maze[-2, 1] = 0  #empty start and end
-        self._gen_solvable(dim+1, 1, maze) #carve out a maze
-        return maze
-
-    def _gen_solvable(self, x_curr: int, y_curr: int, maze: np.array):
-        edge = self._dim #boarder
-        moves = [(1, 0), (-1, 0), (0, -1), (0, 1)] #up, down, left, right
-        random.shuffle(moves) #randomly choose direction to go first
-        for x_dir, y_dir in moves:
-            x_check, y_check = x_curr + (x_dir * 2), y_curr + (y_dir * 2) #check for double  wall
-            if 0 < x_check < edge and 0 < y_check < edge and maze[x_check, y_check]: #check bounds
-                x_clear, y_clear = x_curr + x_dir, y_curr + y_dir
-                maze[x_check, y_check] = 0
-                maze[x_clear, y_clear] = 0
-                self._gen_solvable(x_check, y_check, maze)
-                
-                
-
     #Prints the maze with a boarder. Args: 2D array Ret: nothing
-    def display_random(self):
-        self._display(self._bmaze)
-
-    def display_solvable(self):
-        self._display(self._amaze)
-
-    def _display(self, maze: np.array):
+    def display(self):
         #Define Locals
+        maze = self._bmaze
         dim = maze.shape[0]
         
         #Print Maze
@@ -149,22 +132,45 @@ class Maze:
                 else:
                     print(" ", end='')
             print() #newline
+        print(f"The seed: {self._seed}")
 
 
 
     #Solves the maze by performing a depth first search
     #Returns a list containing the path, otherwise returns None 
-    def solve_maze(self) -> list:
-        return self._solve_maze(self._mazedim-1, 0, [])
+    def create_adj_list(self) -> list:
+        maze = self._maze
+        dim = self._mazedim
+        graph = []
+        
+        for i in range(0,dim,2):
+            for j in range(0,dim,2): #check adjacent cells
+                adj_list = []
+                if i-1 >= 0 and not maze[i-1,j]: #up
+                    adj_list.append((i-1, j))
+                if i+1 < dim and not maze[i+1,j]: #down
+                    adj_list.append((i+1, j))
+                if j-1 >= 0 and not maze[i, j-1]: #left
+                    adj_list.append((i, j-1))
+                if j+1 < dim and not maze[i, j+1]: #right
+                    adj_list.append((i, j+1))
+                graph.append(cp.deepcopy(adj_list))
+
+        #Convert to coords without walls
+        for vertex in graph:
+            for adj in vertex:
+                adj = ((adj[0] // 2) + 1, (adj[1] // 2) + 1)
+
+        return graph
+            
+        
 
     def _solve_maze(self, x: int, y: int, path: list) -> list:
         maze = self._maze #local
         new_x = x
         new_y = y
 
-
         #Check if at end
-        path.append((y, x)) 
         if x == 0 and y == self._mazedim - 1:
             return path
         
@@ -177,9 +183,9 @@ class Maze:
                     new_y += y_move * 2
                 if 0 <= new_y < self._mazedim and 0 <= new_x < self._mazedim:
                     if (new_y, new_x) not in path:
-                        valid_path = self._solve_maze(new_x, new_y, path)
-                        if valid_path:
-                            return valid_path
+                        path.append((new_y, new_x)) 
+                        if self._solve_maze(new_x, new_y, path):
+                            return path
                             
         
         #No path found / dead end
@@ -189,8 +195,9 @@ class Maze:
 
 #Testing things
 if __name__ == "__main__":
-    dim = input("Enter a Dimension for the maze: ")
-    maze = Maze(dim)
+    dim = int(input("Enter a Dimension for the maze: "))
+    seed = int(input("Enter a Seed for the maze: "))
+    maze = Maze(dim, seed)
     print(maze._maze)
-    maze.display_random()
-    print(maze.solve_maze())
+    maze.display()
+    print(maze._graph)
