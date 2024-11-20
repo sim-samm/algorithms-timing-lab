@@ -12,7 +12,6 @@ class Maze:
         self._dim = dim
         self._mazedim = (dim * 2) - 1 #simulate walls
         self._maze_chars = {
-            0:  "\u2551",  #0000  vertical
             4:  "\u2551",  #0100  vertical
             8:  "\u2551",  #1000  vertical
             12: "\u2551",  #1100  vertical
@@ -30,7 +29,6 @@ class Maze:
             15: "\u256C"   #1111  cross-junction (all sides)
         }
         self._maze = self.gen_rand(dim)
-        self._dmaze = self.add_boarder(self.rm_diagonals(cp.deepcopy(self._maze)))
         self._bmaze = self.add_boarder(self._maze)
         self._amaze = self.gen_solvable(dim)
     
@@ -59,11 +57,12 @@ class Maze:
         for i in range(0,mod_dim,2):
             for j in range(1,mod_dim,2): 
                 maze[i,j] = random.randint(0,1)
+
         #Mark horizontal walls, skipping vertical marks
         for i in range(1,mod_dim,2):
             for j in range(0,mod_dim,2):
                 maze[i,j] = random.randint(0,1)
-        print(maze,'\n')
+
         #Remove diagonals
         for i in range(1,mod_dim,2):
             for j in range(1,mod_dim,2):
@@ -80,47 +79,6 @@ class Maze:
         maze[0,-1] = maze[-1,0] = 0
         
         return maze
-
-
-
-    #Remove diagonals from the maze
-    #Args: 2D array. Returns: 2D array
-    def rm_diagonals(self, maze: np.array) -> np.array:
-        dim = maze.shape[1]
-        for i in range(0,dim):
-            for j in range(0,dim):
-                if not maze[i,j]:
-                    #Check Diagnols
-                    t_left = 1 if i-1 >= 0 and j-1 >= 0 and not maze[i-1, j-1] else 0 
-                    t_right = 1 if i-1 >= 0 and j+1 < dim and not maze[i-1, j+1] else 0 
-                    b_left = 1 if i-1 >= 0 and j+1 < dim and not maze[i-1, j+1] else 0 
-                    b_right = 1 if i+1 < dim and j+1 < dim and not maze[i+1, j+1] else 0 
-                    diag =  (t_left << 3) | (t_right << 2) | (b_left << 1) | b_right
-                    #Check Neighbors
-                    up = 1 if i-1 >= 0 and maze[i-1,j] else 0
-                    down = 1 if i+1 < dim and maze[i+1,j] else 0
-                    left = 1 if j-1 >= 0 and maze[i, j-1] else 0
-                    right = 1 if j+1 < dim and maze[i, j+1] else 0
-                    block = (up << 3) | (down << 2) | (left << 1) | right
-                    #Set bit
-                    if self.is_diagonal(block, diag):
-                        maze[i,j] = 1
-        return maze
-    
-
-
-    #Determins if an open block is on a diagonal.
-    #Arguments: block and diagnal codes. Returns: T/F
-    def is_diagonal(self, block, diag): 
-        junctions = [7, 14, 11, 13, 15]
-        corners = [9, 10, 5, 6]
-        blocks = junctions + corners
-        #Any combo of diagonals must be on
-        if block in blocks and diag:
-            return True
-        #Not a diagonal
-        return False
-        
 
 
 
@@ -144,7 +102,6 @@ class Maze:
         maze = np.ones((dim+2, dim+2), dtype=int) #start with full maze
         maze[1, -2] = maze[-2, 1] = 0  #empty start and end
         self._gen_solvable(dim+1, 1, maze) #carve out a maze
-        # maze[:, -1] = maze[-1, :] = maze[0, :] = 1 #redraw border
         return maze
 
     def _gen_solvable(self, x_curr: int, y_curr: int, maze: np.array):
@@ -162,7 +119,13 @@ class Maze:
                 
 
     #Prints the maze with a boarder. Args: 2D array Ret: nothing
-    def display(self, maze: np.array):
+    def display_random(self):
+        self._display(self._bmaze)
+
+    def display_solvable(self):
+        self._display(self._amaze)
+
+    def _display(self, maze: np.array):
         #Define Locals
         dim = maze.shape[0]
         
@@ -187,15 +150,6 @@ class Maze:
                     print(" ", end='')
             print() #newline
 
-    def display_random(self):
-        self.display(self._bmaze)
-
-    def display_no_diagonals(self):
-        self.display(self._dmaze)
-    
-    def display_solvable(self):
-        self.display(self._amaze)
-
 
 
     #Solves the maze by performing a depth first search
@@ -208,26 +162,28 @@ class Maze:
         new_x = x
         new_y = y
 
-        #Add to path and check if at the end
+
+        #Check if at end
         path.append((y, x)) 
         if x == 0 and y == self._mazedim - 1:
             return path
-
+        
         #Explore Maze
         moves = [(1, 0), (0, -1), (-1, 0), (0, 1)] #down, left, up, right
         for y_move, x_move in moves:
             if 0 <= y + y_move < self._mazedim and 0 <= x + x_move < self._mazedim:
-                if not maze[y + y_move, x + x_move]: #open path is zero
+                if not maze[y + y_move, x + x_move]: #open path (zero)
                     new_x += x_move * 2 
                     new_y += y_move * 2
                 if 0 <= new_y < self._mazedim and 0 <= new_x < self._mazedim:
                     if (new_y, new_x) not in path:
-                        a_path = self._solve_maze(new_x, new_y, path)
-                        if a_path:
-                            return a_path
+                        valid_path = self._solve_maze(new_x, new_y, path)
+                        if valid_path:
+                            return valid_path
+                            
         
         #No path found / dead end
-        path.pop() #remove last search
+        path.pop() #remove dead end
         return None
             
 
@@ -236,5 +192,5 @@ if __name__ == "__main__":
     dim = input("Enter a Dimension for the maze: ")
     maze = Maze(dim)
     print(maze._maze)
-    # maze.display_random()
-    # print(maze.solve_maze())
+    maze.display_random()
+    print(maze.solve_maze())
