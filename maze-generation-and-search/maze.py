@@ -63,10 +63,7 @@ class Maze:
         dim = self._dim
         m_dim = (dim * 2) - 1 #to simmulate walls
         maze = np.ones((m_dim, m_dim), dtype=int) #start with full maze
-        g_dim = dim * dim
         graph = self._graph
-        row = self._row
-        col = self._col
         
         #Open up each cell
         for i in range(0,m_dim,2):
@@ -75,22 +72,20 @@ class Maze:
         
         #Mark open paths
         for vertex in range(0, dim * dim):
-            right_marked = 0
             for adj in range(0, dim * dim): 
-                row = self._row(adj)
-                col = self._col(adj)
-                if graph[vertex, adj] and not right_marked:
-                    right_marked = 1
+                if graph[vertex, adj] and adj == vertex + 1: #right
+                    row = self._row(vertex) #map to maze dim
+                    col = self._col(vertex) 
+                    row += row % dim #adjust for walls
+                    col += col % dim
                     maze[row, col+1] = 0
-                elif graph[vertex, adj] and right_marked:
+                elif graph[vertex, adj] and adj == vertex + dim: #down
+                    row = self._row(vertex)
+                    col = self._col(vertex)
+                    row += row % dim
+                    col += col % dim
                     maze[row+1, col] = 0
                     break
-        for i in range(0, g_dim):
-            if i+dim < g_dim:
-                maze[graph[i, i+dim] = graph[i+dim, i] = random.randint(0,1)
-            if (i + 1) % dim and i + 1 < g_dim:
-                graph[i, i+1] = graph[i+1, i] = random.randint(0,1)
-        
         return maze
 
 
@@ -148,9 +143,9 @@ class Maze:
         
         #50/50 chance of adjacent nodes connecting
         for i in range(0, g_dim):
-            if i+dim < g_dim:
+            if i+dim < g_dim: #down
                 graph[i, i+dim] = graph[i+dim, i] = random.randint(0,1)
-            if (i + 1) % dim and i + 1 < g_dim:
+            if (i + 1) % dim and i + 1 < g_dim: #right
                 graph[i, i+1] = graph[i+1, i] = random.randint(0,1)
 
         return graph
