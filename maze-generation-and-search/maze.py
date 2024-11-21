@@ -11,11 +11,11 @@ class Maze:
         dim = self.is_valid(dim)
         self._seed = self.set_seed(seed)
         self._dim = dim
+        self._row = lambda adj: adj // self._dim
+        self._col = lambda adj: adj % self._dim
         self._graph = self.create_adj_matrix()
         self._maze = self.printable_matrix_maze()
         self._bmaze = self.add_boarder(self._maze)
-        self._row = lambda adj: adj // self._dim
-        self._col = lambda adj: adj % self._dim
         self._maze_chars = {
             4:  "\u2551",  #0100  vertical
             8:  "\u2551",  #1000  vertical
@@ -60,26 +60,37 @@ class Maze:
 
     #Create printable maze from matrix 
     def printable_matrix_maze(self) -> np.array:
-        w_dim = self._dim * 2 - 1 #for walls
         dim = self._dim
-        maze = np.ones((w_dim, w_dim), dtype=int) #start with full maze
-        for vertex in range(0, dim * dim):
-            row = self._row(vertex)
-            col = self._col(vertex)
-            self.printable(vertex, maze, [()]) #carve out a maze
-        return maze
-
-    def printable(self, vertex: int, maze: np.array, path: list) -> np.array:
-        g_dim = self._dim * self._dim
+        m_dim = (dim * 2) - 1 #to simmulate walls
+        maze = np.ones((m_dim, m_dim), dtype=int) #start with full maze
+        g_dim = dim * dim
         graph = self._graph
-        for adj in range(0, g_dim):
-            if graph[vertex, adj] and adj not in path:
-                path.append(adj)
+        row = self._row
+        col = self._col
+        
+        #Open up each cell
+        for i in range(0,m_dim,2):
+            for j in range(0,m_dim,2): 
+                maze[i,j] = 0
+        
+        #Mark open paths
+        for vertex in range(0, dim * dim):
+            right_marked = 0
+            for adj in range(0, dim * dim): 
                 row = self._row(adj)
                 col = self._col(adj)
-                maze[row, col] = 0
-                return self.printable(adj, maze, path)
-        path.pop()
+                if graph[vertex, adj] and not right_marked:
+                    right_marked = 1
+                    maze[row, col+1] = 0
+                elif graph[vertex, adj] and right_marked:
+                    maze[row+1, col] = 0
+                    break
+        for i in range(0, g_dim):
+            if i+dim < g_dim:
+                maze[graph[i, i+dim] = graph[i+dim, i] = random.randint(0,1)
+            if (i + 1) % dim and i + 1 < g_dim:
+                graph[i, i+1] = graph[i+1, i] = random.randint(0,1)
+        
         return maze
 
 
@@ -179,7 +190,7 @@ if __name__ == "__main__":
     maze = Maze(dim, seed)
     print(f"The seed: {maze._seed}")
     print(maze._graph)
-    # print(maze._maze)
-    # maze.display()
+    print(maze._maze)
+    maze.display()
     print(maze.depth_search())
 
