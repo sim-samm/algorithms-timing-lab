@@ -80,9 +80,9 @@ class Maze:
                     col += col % dim
                     maze[row, col+1] = 0
                 elif graph[vertex, adj] and adj == vertex + dim: #down
-                    row = self._row(vertex)
+                    row = self._row(vertex) #map to maze dim
                     col = self._col(vertex)
-                    row += row % dim
+                    row += row % dim #adjust for walls
                     col += col % dim
                     maze[row+1, col] = 0
                     break
@@ -185,7 +185,6 @@ if __name__ == "__main__":
     maze = Maze(dim, seed)
     print(f"The seed: {maze._seed}")
     print(maze._graph)
-    print(maze._maze)
     maze.display()
     print(maze.depth_search())
 
