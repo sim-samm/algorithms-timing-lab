@@ -11,10 +11,11 @@ class Maze:
         dim = self.is_valid(dim)
         self._seed = self.set_seed(seed)
         self._dim = dim
-        self._mazedim = (dim * 2) - 1 #simulate walls
-        self._maze = self.gen_rand(self._mazedim)
+        self._graph = self.create_adj_matrix()
+        self._maze = self.printable_matrix_maze()
         self._bmaze = self.add_boarder(self._maze)
-        self._graph = self.create_adj_list()
+        self._row = lambda adj: adj // self._dim
+        self._col = lambda adj: adj % self._dim
         self._maze_chars = {
             4:  "\u2551",  #0100  vertical
             8:  "\u2551",  #1000  vertical
@@ -57,36 +58,28 @@ class Maze:
 
 
 
-    #Creates a randomized maze with n dimentions
-    #Argument: dimension Returns: an n x n maze
-    def gen_rand(self, dim: int) -> np.array:
-        maze = np.zeros((dim, dim), dtype=int) 
-        
-        #Walls are 1, paths are 0, skip diaganols
-        #Mark vertical walls
-        for i in range(0,dim,2):
-            for j in range(1,dim,2): 
-                maze[i,j] = random.randint(0,1)
+    #Create printable maze from matrix 
+    def printable_matrix_maze(self) -> np.array:
+        w_dim = self._dim * 2 - 1 #for walls
+        dim = self._dim
+        maze = np.ones((w_dim, w_dim), dtype=int) #start with full maze
+        for vertex in range(0, dim * dim):
+            row = self._row(vertex)
+            col = self._col(vertex)
+            self.printable(vertex, maze, [()]) #carve out a maze
+        return maze
 
-        #Mark horizontal walls, skipping vertical marks
-        for i in range(1,dim,2):
-            for j in range(0,dim,2):
-                maze[i,j] = random.randint(0,1)
-
-        #Remove diagonals
-        for i in range(1,dim,2):
-            for j in range(1,dim,2):
-                up = 1 if i-1 >= 0 and maze[i-1,j] else 0
-                down = 1 if i+1 < dim and maze[i+1,j] else 0
-                left = 1 if j-1 >= 0 and maze[i, j-1] else 0
-                right = 1 if j+1 < dim and maze[i, j+1] else 0
-                adjacent = up + down + left + right
-                if adjacent > 0:
-                    maze[i,j] = 1
-        
-        #Setup beginning and end
-        maze[0,-1] = maze[-1,0] = 0
-        
+    def printable(self, vertex: int, maze: np.array, path: list) -> np.array:
+        g_dim = self._dim * self._dim
+        graph = self._graph
+        for adj in range(0, g_dim):
+            if graph[vertex, adj] and adj not in path:
+                path.append(adj)
+                row = self._row(adj)
+                col = self._col(adj)
+                maze[row, col] = 0
+                return self.printable(adj, maze, path)
+        path.pop()
         return maze
 
 
@@ -103,7 +96,6 @@ class Maze:
                 bmaze[i+1,j+1] = maze[i,j] 
         
         return bmaze
-
 
 
     #Prints the maze with a boarder. Args: 2D array Ret: nothing
@@ -138,58 +130,45 @@ class Maze:
 
     #Solves the maze by performing a depth first search
     #Returns a list containing the path, otherwise returns None 
-    def create_adj_list(self) -> list:
-        maze = self._maze
-        dim = self._mazedim
-        graph = []
+    def create_adj_matrix(self) -> list:
+        dim = self._dim 
+        g_dim = dim * dim
+        graph = np.zeros((g_dim, g_dim), dtype=int)
         
-        for i in range(0,dim,2):
-            for j in range(0,dim,2): #check adjacent cells
-                adj_list = []
-                if i-1 >= 0 and not maze[i-1,j]: #up
-                    adj_list.append((i-1, j))
-                if i+1 < dim and not maze[i+1,j]: #down
-                    adj_list.append((i+1, j))
-                if j-1 >= 0 and not maze[i, j-1]: #left
-                    adj_list.append((i, j-1))
-                if j+1 < dim and not maze[i, j+1]: #right
-                    adj_list.append((i, j+1))
-                graph.append(cp.deepcopy(adj_list))
-
-        #Convert to coords without walls
-        for vertex in graph:
-            for adj in vertex:
-                adj = ((adj[0] // 2) + 1, (adj[1] // 2) + 1)
+        #50/50 chance of adjacent nodes connecting
+        for i in range(0, g_dim):
+            if i+dim < g_dim:
+                graph[i, i+dim] = graph[i+dim, i] = random.randint(0,1)
+            if (i + 1) % dim and i + 1 < g_dim:
+                graph[i, i+1] = graph[i+1, i] = random.randint(0,1)
 
         return graph
-            
-        
 
-    def _solve_maze(self, x: int, y: int, path: list) -> list:
-        maze = self._maze #local
-        new_x = x
-        new_y = y
 
-        #Check if at end
-        if x == 0 and y == self._mazedim - 1:
-            return path
-        
-        #Explore Maze
-        moves = [(1, 0), (0, -1), (-1, 0), (0, 1)] #down, left, up, right
-        for y_move, x_move in moves:
-            if 0 <= y + y_move < self._mazedim and 0 <= x + x_move < self._mazedim:
-                if not maze[y + y_move, x + x_move]: #open path (zero)
-                    new_x += x_move * 2 
-                    new_y += y_move * 2
-                if 0 <= new_y < self._mazedim and 0 <= new_x < self._mazedim:
-                    if (new_y, new_x) not in path:
-                        path.append((new_y, new_x)) 
-                        if self._solve_maze(new_x, new_y, path):
-                            return path
-                            
-        
+
+    #Solves Maze via a depth first search
+    #Arguments: none. Returns: Path of cells used to traverse or None
+    def depth_search(self) -> list:   
+        start = self._dim-1 #the top right corner of the maze
+        path = [start] #numbering starts at 1 
+        path = self._depth_search(start, path)
+        return path
+
+    def _depth_search(self, vertex: int, path: list) -> list:
+        graph = self._graph
+        g_dim = self._dim * self._dim
+
+        #Walk adjacent vertices
+        for adj in range(0, g_dim):
+            if graph[vertex, adj] and adj not in path:
+                path.append(adj)
+                if adj == g_dim - self._dim: #end of maze
+                    return path
+                else:
+                    return self._depth_search(adj, path)
+
         #No path found / dead end
-        path.pop() #remove dead end
+        path.pop() 
         return None
             
 
@@ -198,6 +177,9 @@ if __name__ == "__main__":
     dim = int(input("Enter a Dimension for the maze: "))
     seed = int(input("Enter a Seed for the maze: "))
     maze = Maze(dim, seed)
-    print(maze._maze)
-    maze.display()
+    print(f"The seed: {maze._seed}")
     print(maze._graph)
+    # print(maze._maze)
+    # maze.display()
+    print(maze.depth_search())
+
