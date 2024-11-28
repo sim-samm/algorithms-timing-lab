@@ -53,12 +53,19 @@ class Palindrome:
 
     #Determines the length of the longest palindrome recursively
     def pal_rec(self) -> int:
-        #Fill Memo 
-        left = 0
-        right = self.length-1
-        self._pal_rec(left, right) 
+        #Base Case: One Char 
+        for i in range(0, self.length):
+            self.memo[i,i] = 1
+        
+        #Base Case: Two Chars
+        for i in range(1, self.length-1):
+            if self.s[i] == self.s[i+1]:
+                self.memo[i, i+1] = 1
+        
+        for i in range(3, self.length):
+        
 
-        #Find Longest Length in Memo
+
         while not self.memo[left, right] and left < right:
             left += 1
             right -= 1
