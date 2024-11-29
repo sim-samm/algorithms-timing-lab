@@ -43,6 +43,8 @@ def pal_iter(test_str: str) -> int:
     return maxlen
 
 
+
+#Implement recursive memoized longest palindrome function
 class Palindrome:
     def __init__(self, a_string: str):
         self.s = a_string
@@ -53,19 +55,12 @@ class Palindrome:
 
     #Determines the length of the longest palindrome recursively
     def pal_rec(self) -> int:
-        #Base Case: One Char 
-        for i in range(0, self.length):
-            self.memo[i,i] = 1
-        
-        #Base Case: Two Chars
-        for i in range(1, self.length-1):
-            if self.s[i] == self.s[i+1]:
-                self.memo[i, i+1] = 1
-        
-        for i in range(3, self.length):
-        
+        #Setup recursive call
+        left = 0
+        right = self.length-1
+        self._pal_rec(left, right)
 
-
+        #Find Longest in Memo
         while not self.memo[left, right] and left < right:
             left += 1
             right -= 1
@@ -76,21 +71,15 @@ class Palindrome:
     #Process string while filling memo table. Args: left and right indices
     def _pal_rec(self, left: int, right: int):
         #Base Cases
-        if left > right: 
-            return
+        if left+1 < self.length and self.s[left] == self.s[left+1]: 
+            self.memo[left, left+1] = 1
         if left == right: 
             self.memo[left, right] = 1
             return
 
-        #Process String
-        if self.s[left] == self.s[right]:
-            self.memo[left, right] = 1
-            self._pal_rec(left+1, right)
-            self._pal_rec(left, right-1)
-            self._pal_rec(left+1, right-1)
-        else:
-            self._pal_rec(left+1, right)
-            self._pal_rec(left, right-1)
+        #Mark Base Cases
+        for i in range(0, self.length):
+            self._pal_rec(i, i)
 
 
 
