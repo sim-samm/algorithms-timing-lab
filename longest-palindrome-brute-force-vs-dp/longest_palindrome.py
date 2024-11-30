@@ -49,7 +49,7 @@ class Palindrome:
     def __init__(self, a_string: str):
         self.s = a_string
         self.length = len(a_string)
-        self.memo = np.zeros((self.length, self.length), dtype=int)
+        self.memo = np.zeros((self.length, self.length), dtype=int) #matrix memo table
         
     
 
@@ -58,28 +58,50 @@ class Palindrome:
         #Setup recursive call
         left = 0
         right = self.length-1
-        self._pal_rec(left, right)
+        self.mark_base_cases(left, right)
+        if self.length > 1: 
+            self.find_palis(left, right)
 
-        #Find Longest in Memo
+        #Find Longest in Memo --------> Needs Wokd
         while not self.memo[left, right] and left < right:
-            left += 1
             right -= 1
-        return 1 if left > right else right - left + 1
+            if self.memo[left, right]: 
+                return right + 1
+            left += 1
+            if self.memo[left, right]: 
+                return right + 1
+        if left == right:
+            return 1
+        if left > right:
+            return 2
+        else:
+            return right + 1
     
 
 
-    #Process string while filling memo table. Args: left and right indices
-    def _pal_rec(self, left: int, right: int):
+    #Marks one and two letter palindromes in memo matrix table
+    def mark_base_cases(self, left: int, right: int):
         #Base Cases
         if left+1 < self.length and self.s[left] == self.s[left+1]: 
-            self.memo[left, left+1] = 1
+            self.memo[left, left+1] = 1 #two letter palindromes:
         if left == right: 
-            self.memo[left, right] = 1
+            self.memo[left, right] = 1 #one letter palindromes
             return
 
         #Mark Base Cases
         for i in range(0, self.length):
-            self._pal_rec(i, i)
+            self.mark_base_cases(i, i) 
+
+
+
+    #Process string while filling memo table. Args: left and right indices
+    def find_palis(self, left: int, right: int):
+        #Mark palindromes
+        i = 0
+        while left + i < self.length and right - i >= 0:
+            if self.s[left] == self.s[right] and self.memo[left+1, right-1]: #---> not working
+                self.memo[left, right] = 1
+            i += 1
 
 
 
