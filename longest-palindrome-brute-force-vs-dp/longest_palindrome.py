@@ -58,25 +58,20 @@ class Palindrome:
         #Setup recursive call
         left = 0
         right = self.length-1
-        self.mark_base_cases(left, right)
-        if self.length > 1: 
-            self.find_palis(left, right)
+        # self.mark_base_cases(left, right)
+        self.find_palis(left, right)
 
-        #Find Longest in Memo --------> Needs Wokd
-        while not self.memo[left, right] and left < right:
-            right -= 1
-            if self.memo[left, right]: 
-                return right + 1
+        #Find Longest in Memo --------> Needs Work
+        while not self.memo[left, right]:
+            if self.memo[left+1, right]: 
+                left += 1
+                break
+            if self.memo[left, right-1]: 
+                right -= 1
+                break
             left += 1
-            if self.memo[left, right]: 
-                return right + 1
-        if left == right:
-            return 1
-        if left > right:
-            return 2
-        else:
-            return right + 1
-    
+            right -= 1
+        return 1 if left > right else right - left + 1
 
 
     #Marks one and two letter palindromes in memo matrix table
@@ -96,12 +91,23 @@ class Palindrome:
 
     #Process string while filling memo table. Args: left and right indices
     def find_palis(self, left: int, right: int):
-        #Mark palindromes
-        i = 0
-        while left + i < self.length and right - i >= 0:
-            if self.s[left] == self.s[right] and self.memo[left+1, right-1]: #---> not working
-                self.memo[left, right] = 1
-            i += 1
+        #String Processed Base Case
+        if left == self.length - 1: 
+            return
+        #One letter Base Case
+        self.memo[left, left] = 1 
+        #Two Letter Base Case
+        if self.s[left] == self.s[left+1]: 
+            self.memo[left, left+1] = 1 
+        
+        #Process Base Cases
+        self.find_palis(left+1, right-1)
+
+        #Left is now on right end - 1, right is now on left end + 1
+
+        #Check for Palindrome and Memo Matrix Table
+        if self.s[left-1] == self.s[right+1] and self.memo[right, left]: 
+            self.memo[right, left] = 1
 
 
 
