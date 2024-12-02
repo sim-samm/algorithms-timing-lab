@@ -47,67 +47,53 @@ def pal_iter(test_str: str) -> int:
 #Implement recursive memoized longest palindrome function
 class Palindrome:
     def __init__(self, a_string: str):
-        self.s = a_string
-        self.length = len(a_string)
+        self.s = a_string #the input string
+        self.length = len(a_string) #length of input string
+        self.longest = 1 #longest palindrome
         self.memo = np.zeros((self.length, self.length), dtype=int) #matrix memo table
         
     
 
     #Determines the length of the longest palindrome recursively
-    def pal_rec(self) -> int:
-        #Setup recursive call
-        left = 0
-        right = self.length-1
-        # self.mark_base_cases(left, right)
-        self.find_palis(left, right)
+    def find_longest(self) -> int:
+        self.mark_base_cases() # 1 & 2 letter palindromes
+        if self.length > 2:
+            self.find_palis(0, 2) # 3 or more letter palindromes
+        return self.longest
 
-        #Find Longest in Memo --------> Needs Work
-        while not self.memo[left, right]:
-            if self.memo[left+1, right]: 
-                left += 1
-                break
-            if self.memo[left, right-1]: 
-                right -= 1
-                break
-            left += 1
-            right -= 1
-        return 1 if left > right else right - left + 1
 
 
     #Marks one and two letter palindromes in memo matrix table
-    def mark_base_cases(self, left: int, right: int):
-        #Base Cases
-        if left+1 < self.length and self.s[left] == self.s[left+1]: 
-            self.memo[left, left+1] = 1 #two letter palindromes:
-        if left == right: 
-            self.memo[left, right] = 1 #one letter palindromes
-            return
-
-        #Mark Base Cases
+    def mark_base_cases(self):
         for i in range(0, self.length):
-            self.mark_base_cases(i, i) 
+            #One letter palindromes
+            self.memo[i, i] = 1             
+            #Two letter palindromes
+            if i+1 < self.length and self.s[i] == self.s[i+1]: 
+                self.memo[i, i+1] = 1       
+                self.longest = 2
 
 
 
-    #Process string while filling memo table. Args: left and right indices
-    def find_palis(self, left: int, right: int):
-        #String Processed Base Case
-        if left == self.length - 1: 
+    # Process string while filling memo table for strings larger than 2 chars 
+    # Args: left and right indices, at beginning 2 indices apart
+    # Updates stores the length of the longest palindrome found
+    def find_palis(self, left: int, right: int): 
+        #Reached end of string
+        if left < 0 or right > self.length - 1:
             return
-        #One letter Base Case
-        self.memo[left, left] = 1 
-        #Two Letter Base Case
-        if self.s[left] == self.s[left+1]: 
-            self.memo[left, left+1] = 1 
-        
-        #Process Base Cases
-        self.find_palis(left+1, right-1)
 
-        #Left is now on right end - 1, right is now on left end + 1
+        #Process Palindrome and Fill Memo
+        if self.s[left] == self.s[right] and self.memo[left+1, right-1]: 
+            self.memo[left, right] += 1 #mark table
+            self.find_palis(left-1, right+1) #expand window
+            self.longest = max(self.longest, (right - left + 1)) #update longest
 
-        #Check for Palindrome and Memo Matrix Table
-        if self.s[left-1] == self.s[right+1] and self.memo[right, left]: 
-            self.memo[right, left] = 1
+        # Slide Window at Base Case
+        if right - left == 2: 
+            if self.memo[left+1, right]: 
+                self.find_palis(left, right+1) #even palindrome case
+            self.find_palis(left+1, right+1)   #odd palindrome case
 
 
 
@@ -118,8 +104,9 @@ if __name__ == "__main__":
         test = input("Enter a string to test: ")   
         # length = pal_iter(test)
         pali = Palindrome(test)
-        length = pali.pal_rec()
+        length = pali.find_longest()
         print(f"Longest palindrome: {length}")
+        print(pali.memo)
         answer = input("Run again (y/n): ")
         if answer == 'n':
             again = False
