@@ -10,8 +10,9 @@ This file is used to implement a function that findes longest palindromic substr
 iterative approach. The longest palindrome function relies on another function to check for a
 palindrome. It uses an iterative approach to check the ends and work its way in. 
 
-For comparison an recursive version of finding longest palindrome was implemented using a 
-memo table to prevent back tracking. 
+For comparison a recursive version of finding longest palindrome was implemented using a 
+memo table to prevent back tracking. It utilizes a class to store the memo and longest length
+for processing. Base cases are iteratively and palindromes are found recursively. 
 '''
 
 #Determines if a string is a palindrome
@@ -76,8 +77,8 @@ class Palindrome:
 
 
     # Process string while filling memo table for strings larger than 2 chars 
-    # Args: left and right indices, at beginning 2 indices apart
-    # Updates stores the length of the longest palindrome found
+    # Args: left and right indices, starting at indices 0 and 2 (first and third)
+    # Updates the stored the length of the longest palindrome found
     def find_palis(self, left: int, right: int): 
         #Reached end of string
         if left < 0 or right > self.length - 1:
@@ -92,8 +93,8 @@ class Palindrome:
         # Slide Window at Base Case
         if right - left == 2: 
             if self.memo[left+1, right]: 
-                self.find_palis(left, right+1) #even palindrome case
-            self.find_palis(left+1, right+1)   #odd palindrome case
+                self.find_palis(left, right+1) #even length palindrome case
+            self.find_palis(left+1, right+1)   #odd length palindrome case
 
 
 
