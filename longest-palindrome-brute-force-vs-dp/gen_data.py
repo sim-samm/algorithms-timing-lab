@@ -7,7 +7,7 @@ To compile and run:
 1. Install the latest version of python
 2. pip install numpy
 3. pip install timeit
-4. Run the program using command python test_sorts.py
+4. Run the program using command python gen_data.py
 '''
 
 # Simeon Sammons
@@ -29,7 +29,8 @@ runtime analysis. Results will be timed and plotted for comparison.
 def randstr(length: int, seed: int=None) -> str:
     if seed is not None:
         np.random.seed(seed) 
-    return ''.join(np.random.choice(['A', 'G', 'C', 'T'], size=length)) 
+    return ''.join(np.random.choice(['A'], size=length)) 
+    # return ''.join(np.random.choice(['A', 'G', 'C', 'T'], size=length)) 
 
 
 #Open write files
@@ -37,8 +38,8 @@ i_file =  open("iterative.txt", "w")
 d_file =  open("dynamic.txt", "w")
 
 
-lengths = [1, 10, 100, 200, 300, 400, 500] #Lengths of test strings
-runs = 10 #number of runs per length
+lengths = [10, 100, 1000, 10000, 100000, 1000000, 10000000] #Lengths of test strings
+runs = 1 #number of runs per length
 
 #Generate times for each size of plot (x is length, y is time)
 for length in lengths:

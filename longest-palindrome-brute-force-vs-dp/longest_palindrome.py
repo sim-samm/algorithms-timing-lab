@@ -57,9 +57,10 @@ class Palindrome:
 
     #Determines the length of the longest palindrome recursively
     def find_longest(self) -> int:
-        self.mark_base_cases() # 1 & 2 letter palindromes
-        if self.length > 2:
-            self.find_palis(0, 2) # 3 or more letter palindromes
+        # self.mark_base_cases() # 1 & 2 letter palindromes
+        # if self.length > 2:
+        #     self.find_palis(0, 2) # 3 or more letter palindromes
+        self.iter_find_palis()
         return self.longest
 
 
@@ -95,19 +96,63 @@ class Palindrome:
             if self.memo[left+1, right]: 
                 self.find_palis(left, right+1) #even length palindrome case
             self.find_palis(left+1, right+1)   #odd length palindrome case
+    
+
+
+    def iter_find_palis(self):
+        #Mark base case palindromes
+        for i in range(0, self.length):
+            #One letter palindromes (odd case)
+            self.memo[i, i] = 1             
+            #Two letter palindromes (even case)
+            if i+1 < self.length and self.s[i] == self.s[i+1]: 
+                self.memo[i, i+1] = 1       
+
+        #Slide window over all base cases
+        for middle in range(1, self.length-1):
+            #Adjust window size for odd and even base cases
+            for left, right in [(middle-1, middle+1), (middle-1, middle+2)]:
+                #Mark Palindromes
+                while left >= 0 and right < self.length:
+                    if self.memo[left+1, right-1] and self.s[left] == self.s[right]:
+                        self.memo[left, right] += 1  #mark 
+                        self.longest = max(self.longest, right - left + 1)  # update longest 
+                        #Expand Window
+                        left -= 1  
+                        right += 1 
+                    else:
+                        break
 
 
 
 #Testing
 if __name__ == "__main__":
-    again = True
-    while again:
-        test = input("Enter a string to test: ")   
-        # length = pal_iter(test)
-        pali = Palindrome(test)
-        length = pali.find_longest()
-        print(f"Longest palindrome: {length}")
-        print(pali.memo)
-        answer = input("Run again (y/n): ")
-        if answer == 'n':
-            again = False
+    #Prompt for which algorithm to run
+    choice = 1
+    while choice != 0:
+        print("Finding Longest Palindromic Substring Algorithms")
+        print("1. Brute Force Iterative\n2. Dynamic Program\n0. Quit")
+        choice = int(input("Enter an option's number: "))
+
+        #Run Iterative Algorithm
+        if choice == 1:
+            again = True
+            while again:
+                test = input("Enter a string to test: ")   
+                length = pal_iter(test)
+                print(f"Longest palindrome: {length}")
+                answer = input("Run again (y/n): ")
+                if answer == 'n':
+                    again = False
+
+        #Run Dynamic Program
+        elif choice == 2:
+            again = True
+            while again:
+                test = input("Enter a string to test: ")   
+                pali = Palindrome(test)
+                length = pali.find_longest()
+                print(f"Longest palindrome: {length}")
+                answer = input("Run again (y/n): ")
+                if answer == 'n':
+                    again = False
