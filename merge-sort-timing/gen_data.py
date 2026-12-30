@@ -31,7 +31,7 @@ def random_array(seed: int, size: int) -> np.array:
 
 
 #Open write files
-m_file =  open("iterative.txt", "w")
+m_file =  open("merge_data.txt", "w")
 
 #Sizes for arrays
 # sizes = [10, 100, 1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000]
