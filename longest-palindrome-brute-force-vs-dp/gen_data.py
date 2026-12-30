@@ -38,7 +38,7 @@ i_file =  open("iterative.txt", "w")
 d_file =  open("dynamic.txt", "w")
 
 
-lengths = [10, 100, 1000, 10000, 100000, 1000000, 10000000] #Lengths of test strings
+lengths = [100, 1, 10, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000] #Lengths of test strings
 runs = 1 #number of runs per length
 
 #Generate times for each size of plot (x is length, y is time)

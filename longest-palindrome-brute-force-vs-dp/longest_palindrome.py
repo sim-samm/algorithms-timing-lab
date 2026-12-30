@@ -1,5 +1,12 @@
 import numpy as np
 
+'''
+To compile and run: 
+1. Install the latest version of python
+2. pip install numpy
+3. Run the program using command python longest_palindrome.py
+'''
+
 # Simeon Sammmons
 # CS350
 # Dynamic Programming HW
@@ -19,12 +26,13 @@ for processing. Base cases are iteratively and palindromes are found recursively
 #Arg: a string. Returns: True/False
 def is_pali(test_str: str) -> bool:
     last = len(test_str) - 1 #last index of input
+    result = True #track if palindrome
     i = 0 #index
     while i < last - i:
         if test_str[i] != test_str[last - i]: #not a palindrome
-            return False
+            result = False
         i += 1
-    return True #is a palindrome
+    return result 
 
 
 #Determines the length of the longest palindromic substring iteratively
@@ -60,7 +68,7 @@ class Palindrome:
         # self.mark_base_cases() # 1 & 2 letter palindromes
         # if self.length > 2:
         #     self.find_palis(0, 2) # 3 or more letter palindromes
-        self.iter_find_palis()
+        self.dyn_find_palis()
         return self.longest
 
 
@@ -99,7 +107,7 @@ class Palindrome:
     
 
 
-    def iter_find_palis(self):
+    def dyn_find_palis(self):
         #Mark base case palindromes
         for i in range(0, self.length):
             #One letter palindromes (odd case)
@@ -107,6 +115,7 @@ class Palindrome:
             #Two letter palindromes (even case)
             if i+1 < self.length and self.s[i] == self.s[i+1]: 
                 self.memo[i, i+1] = 1       
+                self.longest = 2
 
         #Slide window over all base cases
         for middle in range(1, self.length-1):
