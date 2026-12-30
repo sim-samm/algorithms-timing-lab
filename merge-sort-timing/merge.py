@@ -2,7 +2,6 @@
 To compile and run: 
 1. Install the latest version of python
 2. pip install numpy
-3. Rename file with .py extension
 4. Run the program using command python bubble_sort.py
 '''
 
