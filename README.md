@@ -41,4 +41,4 @@ cd ../longest-palindrome-brute-force-vs-dp
 python longest_palindrome.py   # menu: brute force or dynamic program
 python gen_data.py && python plot.py
 ```
-`merge-sort-timing/` works the same way as the first folder. Set `MPLBACKEND=Agg` to skip the plot windows.
+`merge-sort-timing/` works the same way as the first folder (its `linear_regression.py` is a copy of the first one and uses the bubble sort timings pasted into it). Set `MPLBACKEND=Agg` to skip the plot windows.
